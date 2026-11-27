@@ -1,249 +1,172 @@
-# Digital Forensics Evidence Management API
+# Digital Forensics Evidence Management System (DFEMS)
 
-Backend REST API untuk **Sistem Manajemen Bukti Forensik Digital (DFEMS)**: kasus, barang bukti, investigator, Chain of Custody, dan verifikasi integritas SHA-256.
+REST API untuk mengelola kasus, barang bukti digital, investigator, Chain of Custody, dan verifikasi integritas SHA-256.
 
-## 1. Teknologi
+Stack: **Node.js**, **Express.js 5**, **MongoDB**, **Mongoose 9**.
 
-- Node.js 20.19.0 atau lebih baru (disarankan versi LTS).
-- ExpressJS 5.
-- MongoDB dengan Mongoose 9.
-- MongoDB Community Server (lokal) atau MongoDB Atlas (cloud).
-- Postman.
+## Instalasi
 
-## 2. Persiapan
-
-Periksa Node.js dan npm:
+Prasyarat: Node.js 20.19 atau lebih baru, serta MongoDB (lokal atau MongoDB Atlas).
 
 ```bash
-node -v
-npm -v
-```
-
-Untuk MongoDB lokal, pastikan service MongoDB sedang berjalan. Alternatifnya, siapkan cluster MongoDB Atlas dan connection string-nya.
-
-## 3. Instalasi di Windows (VS Code / PowerShell)
-
-Buka terminal di dalam folder `digital-forensics-system` (folder yang berisi `package.json`), kemudian jalankan:
-
-```bash
+cd digital-forensics-system
 npm install
+cp .env.example .env     # Windows: copy .env.example .env
+npm start                # atau: npm run dev (restart otomatis saat file berubah)
 ```
 
-Jika PowerShell memblokir `npm.ps1`, gunakan `npm.cmd install`.
+Cek server: `GET http://localhost:3000/api/health`
 
-Salin file konfigurasi contoh menjadi `.env` jika belum ada.
+## Konfigurasi Environment
 
-**PowerShell:**
+| Variabel | Keterangan | Contoh |
+|---|---|---|
+| `PORT` | Port server (default `3000`) | `3000` |
+| `NODE_ENV` | `development` menampilkan detail error 500; gunakan `production` saat deploy | `development` |
+| `MONGODB_URI` | Connection string MongoDB (wajib) | `mongodb://127.0.0.1:27017/dfems` |
 
-```powershell
-Copy-Item .env.example .env
+Untuk MongoDB Atlas: `mongodb+srv://<user>:<password>@<cluster>/dfems`
+
+## Struktur Proyek
+
 ```
-
-**Command Prompt (CMD):**
-
-```cmd
-copy .env.example .env
-```
-
-Isi konfigurasi:
-
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017
-DB_NAME=dfems
-PORT=3000
-NODE_ENV=development
-```
-
-Jika menggunakan MongoDB Atlas, ganti `MONGODB_URI` dengan connection string dari Atlas. Jika password mengandung karakter khusus seperti `@`, `#`, atau `/`, lakukan URL-encoding. Jangan mengunggah file `.env` ke GitHub.
-
-## 4. Menjalankan aplikasi
-
-Opsional, isi database dengan data contoh:
-
-```bash
-npm run seed
-```
-
-Seed hanya memasukkan data jika seluruh collection DFEMS masih kosong. Hash pada data contoh dibuat dari teks, bukan dari file bukti asli.
-
-Jalankan server:
-
-```bash
-npm start
-```
-
-Untuk mode pengembangan dengan auto-restart:
-
-```bash
-npm run dev
-```
-
-Jika berhasil:
-
-- API: `http://localhost:3000`
-- Health check: `http://localhost:3000/api/health`
-
-Server hanya mulai listen setelah koneksi MongoDB berhasil.
-
-## 5. Menu CLI
-
-Biarkan server berjalan, lalu buka terminal kedua:
-
-```bash
-npm run cli
-```
-
-CLI mengakses REST API, sehingga datanya sama dengan yang terlihat di Postman dan MongoDB. Relasi dipilih dari daftar bernomor. Ketik `batal` pada isian teks atau `0` pada daftar pilihan untuk membatalkan.
-
-## 6. Struktur folder
-
-```text
 digital-forensics-system/
-├── postman/
-│   └── Digital-Forensics-Management-API.postman_collection.json
 ├── src/
 │   ├── config/database.js
-│   ├── controllers/      # Menerima request dan mengirim response
-│   ├── middlewares/      # errorHandler.js, notFound.js
-│   ├── models/           # Schema Mongoose
-│   ├── routes/           # Definisi endpoint
-│   ├── services/         # Logika bisnis dan validasi relasi
-│   ├── utils/            # AppError, appendOnly, constants, findOrFail
-│   ├── validators/       # Validasi body dan query parameter
-│   ├── app.js
-│   ├── cli.js
-│   ├── seed.js
-│   └── server.js
-├── tests/                # Unit test validator
+│   ├── models/          # Schema Mongoose
+│   ├── controllers/     # Menangani request/response
+│   ├── routes/          # Definisi endpoint
+│   ├── services/        # Logika bisnis dan validasi relasi
+│   ├── middleware/errorHandler.js
+│   ├── utils/           # ApiError, helper validasi, plugin append-only
+│   └── app.js
+├── postman/DFEMS.postman_collection.json
+├── server.js
 ├── .env.example
-├── .gitignore
-├── package.json
-└── README.md
+└── package.json
 ```
 
-Alur request: `Routes -> Controllers -> Validators -> Services -> Models`. Controller memakai `try...catch` dan meneruskan error ke `errorHandler.js`.
+Alur request: `Routes -> Controllers -> Services -> Models`. Setiap handler asynchronous di controller memakai `try...catch` (error dari service diteruskan ke `errorHandler.js`).
 
-## 7. Struktur data
+## Konvensi
 
-Semua dokumen memiliki `_id` (ObjectId). Field relasi memakai `_id` dokumen tujuan, bukan kode seperti `CASE-001`.
+- Parameter `:id` / `:evidenceId` dan field relasi (`caseId`, `evidenceId`, `investigatorId`, `collectedBy`, `performedBy`) pada payload dan query memakai **`_id` MongoDB** (ObjectId).
+- Kode bisnis seperti `CASE-001` disimpan pada field `caseId` milik Case, `evidenceId` milik Evidence, dan `investigatorId` milik Investigator. Jadi `caseId` pada **Evidence** adalah `_id` kasus, bukan `CASE-001`.
+- `PUT` bersifat parsial: cukup kirim field yang ingin diubah.
 
-| Collection | Field wajib | Field opsional (default) |
-|---|---|---|
-| Investigator | `investigatorId`, `name`, `email`, `role`, `department` | `status` (`Active`) |
-| Case | `caseId`, `caseName` | `description`, `investigatorId`, `priority` (`Medium`), `status` (`Open`) |
-| Evidence | `evidenceId`, `caseId`, `evidenceName`, `evidenceType`, `fileName`, `hashValue`, `collectedBy` | `fileSize`, `collectionDate` (waktu server), `status` (`Registered`) |
-| CustodyLog | `evidenceId`, `action`, `performedBy` | `timestamp` (waktu server), `notes` |
-| IntegrityCheck | `evidenceId`, `currentHash` (dikirim klien) | `originalHash`, `algorithm`, `verificationStatus`, `verificationDate` diisi server |
-
-Nilai pilihan:
-
-| Field | Nilai |
-|---|---|
-| Case `priority` | Low, Medium, High |
-| Case `status` | Open, In Progress, Closed |
-| `evidenceType` | Disk Image, Memory Dump, Network Capture, Document, Executable |
-| Evidence `status` | Registered, Under Analysis, Analysis Completed, Archived |
-| Investigator `status` | Active, Inactive |
-| Custody `action` | Evidence Collected, Evidence Registered, Evidence Transferred, Under Analysis, Analysis Completed, Evidence Archived |
-
-Field yang tidak dikenal ditolak dengan `400`. `fileSize` harus berupa angka JSON, bukan teks.
-
-## 8. Daftar endpoint API
-
-Base URL: `http://localhost:3000`
-
-### Cases, Evidence, Investigators
-
-Ganti `{modul}` dengan `cases`, `evidence`, atau `investigators`.
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/{modul}` | Mengambil seluruh data (mendukung query) |
-| GET | `/api/{modul}/:id` | Mengambil satu data |
-| POST | `/api/{modul}` | Menambahkan data |
-| PUT | `/api/{modul}/:id` | Mengganti data; seluruh field wajib harus dikirim, field opsional yang tidak dikirim tetap |
-| PATCH | `/api/{modul}/:id` | Mengubah sebagian field |
-| DELETE | `/api/{modul}/:id` | Menghapus data |
-
-Aturan relasi (`409`):
-
-- Kasus tidak dapat dihapus jika masih memiliki evidence.
-- Evidence tidak dapat dihapus jika tercatat di CustodyLog atau IntegrityCheck, dan `hashValue`-nya terkunci.
-- Investigator tidak dapat dihapus jika terhubung dengan Case, Evidence, atau CustodyLog.
-
-### Chain of Custody (append-only)
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/custody` | Seluruh riwayat |
-| GET | `/api/custody/:evidenceId` | Riwayat satu barang bukti, kronologis |
-| POST | `/api/custody` | Menambahkan riwayat |
-
-Tidak ada PUT, PATCH, atau DELETE. Koreksi dilakukan dengan menambah catatan baru.
-
-### Evidence Integrity
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| POST | `/api/integrity/verify` | Membandingkan hash dan menyimpan hasilnya |
-| GET | `/api/integrity` | Seluruh hasil pemeriksaan |
-| GET | `/api/integrity/:evidenceId` | Riwayat pemeriksaan satu barang bukti |
-
-Perbandingan bersifat simulasi berdasarkan payload; tidak ada pembacaan file. Hasil `Mismatch` tetap dibalas `201`.
-
-### Query parameter
-
-| Endpoint | Parameter |
-|---|---|
-| `/api/cases` | `search` (atau `q`), `status`, `priority`, `sort` = `newest`/`oldest` |
-| `/api/evidence` | `search` (atau `q`), `status`, `type` (atau `evidenceType`), `caseId`, `sort` = `newest`/`oldest` |
-| `/api/investigators` | `status`, `role`, `sort` = `name_asc`/`name_desc` |
-| `/api/custody` | `performedBy`, `sort` = `newest`/`oldest` (atau `desc`/`asc`) |
-
-```text
-GET http://localhost:3000/api/cases?search=kebocoran&status=Open&priority=High
-```
-
-## 9. Contoh request
-
-Gunakan header `Content-Type: application/json`. Ganti `<...>` dengan `_id` dari response sebelumnya.
-
-**POST `/api/investigators`**
+Format respons:
 
 ```json
+{ "success": true, "message": "...", "count": 1, "data": {} }
+```
+
+```json
+{ "success": false, "message": "Validasi data gagal", "errors": [{ "field": "name", "message": "name wajib diisi" }] }
+```
+
+| Status | Arti |
+|---|---|
+| `200` | Berhasil membaca, mengubah, atau menghapus |
+| `201` | Data baru berhasil dibuat |
+| `400` | Input tidak valid (field wajib, enum, format ObjectId/hash/JSON) |
+| `404` | Data, data relasi yang dirujuk, atau endpoint tidak ditemukan |
+| `409` | Data unik duplikat, hapus/ubah ditolak karena relasi |
+| `500` | Kesalahan server |
+
+## Daftar Endpoint
+
+### Investigators
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/investigators` | Tambah investigator |
+| GET | `/api/investigators?status=&role=` | Daftar dan filter (`role` tidak membedakan huruf besar/kecil) |
+| GET | `/api/investigators/:id` | Detail |
+| PUT | `/api/investigators/:id` | Ubah |
+| DELETE | `/api/investigators/:id` | Hapus; `409` jika terhubung dengan Case, Evidence, atau CustodyLog |
+
+### Cases
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/cases` | Tambah kasus |
+| GET | `/api/cases?search=&status=&priority=` | Daftar; `search` mencari pada `caseName` |
+| GET | `/api/cases/:id` | Detail dengan data investigator |
+| PUT | `/api/cases/:id` | Ubah |
+| DELETE | `/api/cases/:id` | Hapus; `409` jika masih memiliki evidence |
+
+### Evidence
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/evidence` | Tambah barang bukti |
+| GET | `/api/evidence?search=&status=&type=&caseId=` | Daftar; `search` mencari pada `evidenceName`; `evidenceType` setara dengan `type` |
+| GET | `/api/evidence/:id` | Detail dengan data kasus dan pengumpul |
+| PUT | `/api/evidence/:id` | Ubah; `hashValue` terkunci setelah ada riwayat (`409`) |
+| DELETE | `/api/evidence/:id` | Hapus; `409` jika tercatat di CustodyLog atau IntegrityCheck |
+
+### Chain of Custody (append-only)
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/custody` | Tambah riwayat |
+| GET | `/api/custody?performedBy=&sort=asc\|desc` | Seluruh riwayat, urut `timestamp` (default `desc`) |
+| GET | `/api/custody/:evidenceId` | Riwayat satu barang bukti, kronologis |
+
+Tidak ada `PUT`/`DELETE`. Koreksi dilakukan dengan menambah catatan baru.
+
+### Integrity
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/integrity/verify` | Bandingkan `currentHash` dengan hash awal, lalu simpan hasilnya |
+| GET | `/api/integrity` | Seluruh hasil pemeriksaan (terbaru dulu) |
+| GET | `/api/integrity/:evidenceId` | Riwayat satu barang bukti, kronologis |
+
+Perbandingan hash bersifat simulasi berdasarkan payload; tidak ada upload atau pembacaan file. Hasil `Mismatch` tetap merupakan pemeriksaan yang berhasil (`201`).
+
+## Contoh Payload (Postman)
+
+Ganti nilai `<...>` dengan `_id` dari respons sebelumnya. Urutan: Investigator → Case → Evidence → Custody → Integrity.
+
+**POST `/api/investigators`**
+```json
 {
-  "investigatorId": "INV-010",
-  "name": "Budi Santoso",
-  "email": "budi@dfems.test",
+  "investigatorId": "INV-001",
+  "name": "Andi Pratama",
+  "email": "andi@dfems.test",
   "role": "Forensic Analyst",
   "department": "Digital Forensics Lab",
   "status": "Active"
 }
 ```
 
-**POST `/api/cases`**
+**PUT `/api/investigators/:id`**
+```json
+{ "role": "Senior Forensic Analyst", "department": "Cyber Crime Unit" }
+```
 
+**POST `/api/cases`**
 ```json
 {
-  "caseId": "CASE-010",
-  "caseName": "Investigasi Phishing",
-  "description": "Email mencurigakan diterima beberapa karyawan.",
+  "caseId": "CASE-001",
+  "caseName": "Investigasi Kebocoran Data Server",
+  "description": "Dugaan eksfiltrasi data dari server internal.",
   "investigatorId": "<_id investigator>",
   "priority": "High",
   "status": "Open"
 }
 ```
 
-**POST `/api/evidence`**
+**PUT `/api/cases/:id`**
+```json
+{ "status": "In Progress", "priority": "Medium" }
+```
 
+**POST `/api/evidence`**
 ```json
 {
-  "evidenceId": "EVD-010",
+  "evidenceId": "EVD-001",
   "caseId": "<_id case>",
-  "evidenceName": "Lampiran Email",
-  "evidenceType": "Document",
-  "fileName": "invoice.pdf",
-  "fileSize": 245760,
+  "evidenceName": "Image Disk Server Utama",
+  "evidenceType": "Disk Image",
+  "fileName": "server-utama.E01",
+  "fileSize": 5368709120,
   "hashValue": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "collectedBy": "<_id investigator>",
   "collectionDate": "2026-11-20T09:00:00.000Z",
@@ -251,91 +174,54 @@ Gunakan header `Content-Type: application/json`. Ganti `<...>` dengan `_id` dari
 }
 ```
 
-**PATCH `/api/cases/:id`**
-
-```json
-{ "status": "In Progress" }
-```
-
-**PATCH `/api/evidence/:id`**
-
+**PUT `/api/evidence/:id`**
 ```json
 { "status": "Under Analysis" }
 ```
 
-**PATCH `/api/investigators/:id`**
-
-```json
-{ "department": "Cyber Crime Unit" }
-```
-
-PUT memakai bentuk body yang sama dengan POST.
-
-**POST `/api/custody`**
-
+**POST `/api/custody`** (`timestamp` opsional, default waktu server)
 ```json
 {
   "evidenceId": "<_id evidence>",
   "action": "Evidence Collected",
   "performedBy": "<_id investigator>",
-  "notes": "Diambil dari server email."
+  "timestamp": "2026-11-20T09:00:00.000Z",
+  "notes": "Disita dari ruang server."
 }
 ```
 
-**POST `/api/integrity/verify`**
-
+**POST `/api/integrity/verify`** (hasil `Match`)
 ```json
 {
   "evidenceId": "<_id evidence>",
-  "currentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  "currentHash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
 }
 ```
 
-## 10. Pengujian menggunakan Postman
-
-1. Jalankan MongoDB dan server.
-2. Buka Postman, pilih **Import**.
-3. Pilih `postman/Digital-Forensics-Management-API.postman_collection.json`.
-4. Pastikan collection variable `baseUrl` bernilai `http://localhost:3000`.
-5. Jalankan seluruh collection secara berurutan dengan **Run**. ID disimpan otomatis ke collection variables.
-
-Koleksi ini menyimpan data uji ke database.
-
-## 11. HTTP Status Code
-
-| Status Code | Penggunaan |
-|---|---|
-| 200 OK | GET, PUT, PATCH, DELETE berhasil |
-| 201 Created | Data berhasil ditambahkan |
-| 400 Bad Request | Body, query, atau ID tidak valid |
-| 404 Not Found | Endpoint, data, atau data relasi tidak ditemukan |
-| 409 Conflict | Data duplikat atau ditolak karena relasi |
-| 500 Internal Server Error | Kesalahan internal aplikasi |
-| 503 Service Unavailable | MongoDB tidak dapat dijangkau |
-
-Response sukses memakai `success`, `message`, `data`, dan `total` untuk daftar. Response error memakai `success: false`, `message`, serta `details` jika ada rincian validasi.
-
-## 12. Unit test validasi
-
-Tidak memerlukan koneksi MongoDB:
-
-```bash
-npm test
+**POST `/api/integrity/verify`** (hasil `Mismatch`)
+```json
+{
+  "evidenceId": "<_id evidence>",
+  "currentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+}
 ```
 
-## 13. Alur demonstrasi yang disarankan
+Endpoint `GET` dan `DELETE` tidak memerlukan request body.
 
-1. Jelaskan struktur folder dan alur request.
-2. Jalankan `npm run seed`, lalu `npm start`.
-3. Uji GET dan query parameter di Postman.
-4. Tambahkan Investigator, Case, lalu Evidence.
-5. Catat Chain of Custody dan verifikasi hash (`Match` dan `Mismatch`).
-6. Tunjukkan error `400`, `404`, dan `409`.
-7. Tunjukkan menu CLI dengan `npm run cli`.
+### Menjalankan Koleksi Postman
 
-## Batasan
+1. Di Postman, pilih **Import** lalu buka `postman/DFEMS.postman_collection.json`.
+2. Sesuaikan variabel koleksi `baseUrl` jika port berbeda.
+3. Jalankan seluruh koleksi secara berurutan dengan **Collection Runner**. ID disimpan otomatis, termasuk skenario error (`400`, `404`, `409`).
 
-- Belum ada autentikasi dan otorisasi.
-- Append-only dijaga di level API dan model; akses langsung ke database tetap dapat mengubah data.
-- `timestamp` custody dapat diisi klien.
-- Validasi relasi saat hapus tidak memakai transaksi.
+Dari terminal: `npx newman run postman/DFEMS.postman_collection.json`
+
+Koleksi ini menyimpan data uji ke database, jadi gunakan database pengembangan.
+
+## Keterbatasan
+
+- **Belum ada autentikasi/otorisasi.** Siapa pun yang dapat mengakses API bisa membaca dan mengubah data. Tambahkan sebelum dipakai pada data nyata.
+- Append-only pada CustodyLog dan IntegrityCheck dijaga di level API dan model Mongoose. Pengguna dengan akses langsung ke database tetap dapat mengubahnya.
+- `timestamp` Chain of Custody dapat diisi oleh klien (untuk mencatat kejadian lampau), sehingga bukan jaminan waktu pencatatan.
+- Perubahan pada Case dan Evidence (selain penguncian `hashValue`) tidak dicatat riwayatnya.
+- Validasi relasi saat hapus tidak memakai transaksi; request bersamaan yang sangat berdekatan masih berpeluang meninggalkan referensi yatim.
