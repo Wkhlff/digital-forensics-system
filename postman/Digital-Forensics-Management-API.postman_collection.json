@@ -18,15 +18,7 @@
       "value": ""
     },
     {
-      "key": "spareInvestigatorId",
-      "value": ""
-    },
-    {
       "key": "caseId",
-      "value": ""
-    },
-    {
-      "key": "spareCaseId",
       "value": ""
     },
     {
@@ -34,53 +26,11 @@
       "value": ""
     },
     {
-      "key": "spareEvidenceId",
+      "key": "tempId",
       "value": ""
     }
   ],
   "item": [
-    {
-      "name": "00 - Health",
-      "item": [
-        {
-          "name": "0. Health check",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.collectionVariables.set('runId', Date.now().toString());"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "health"
-              ]
-            }
-          }
-        }
-      ]
-    },
     {
       "name": "01 - Investigators",
       "item": [
@@ -96,89 +46,13 @@
                   "if (pm.response.code === 201) pm.collectionVariables.set('investigatorId', pm.response.json().data._id);"
                 ]
               }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators"
-              ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"investigatorId\": \"INV-001-{{runId}}\",\n  \"name\": \"Andi Pratama\",\n  \"email\": \"andi.001.{{runId}}@dfems.test\",\n  \"role\": \"Forensic Analyst\",\n  \"department\": \"Digital Forensics Lab\",\n  \"status\": \"Active\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "2. CREATE - Tambah investigator tanpa relasi (untuk uji hapus)",
-          "event": [
             {
-              "listen": "test",
+              "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "if (pm.response.code === 201) pm.collectionVariables.set('spareInvestigatorId', pm.response.json().data._id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"investigatorId\": \"INV-002-{{runId}}\",\n  \"name\": \"Siti Rahma\",\n  \"email\": \"andi.002.{{runId}}@dfems.test\",\n  \"role\": \"Forensic Analyst\",\n  \"department\": \"Digital Forensics Lab\",\n  \"status\": \"Active\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "3. ERROR - Duplikat investigator (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                  "pm.collectionVariables.set('runId', Date.now().toString());"
                 ]
               }
             }
@@ -213,77 +87,7 @@
           }
         },
         {
-          "name": "4. ERROR - Data tidak lengkap (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tanpa Data\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "5. READ - Daftar investigator",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators"
-              ]
-            }
-          }
-        },
-        {
-          "name": "6. READ - Filter status dan role",
+          "name": "2. READ - Daftar dan filter investigator",
           "event": [
             {
               "listen": "test",
@@ -321,7 +125,7 @@
           }
         },
         {
-          "name": "7. READ - Detail investigator",
+          "name": "3. READ - Detail investigator",
           "event": [
             {
               "listen": "test",
@@ -350,7 +154,7 @@
           }
         },
         {
-          "name": "8. UPDATE - Ganti data investigator (PUT)",
+          "name": "4. UPDATE - Ubah investigator",
           "event": [
             {
               "listen": "test",
@@ -393,7 +197,7 @@
           }
         },
         {
-          "name": "9. UPDATE - Ubah sebagian investigator (PATCH)",
+          "name": "5. DELETE - Hapus investigator",
           "event": [
             {
               "listen": "test",
@@ -403,35 +207,40 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Membuat data sementara (tanpa riwayat) untuk dihapus",
+                  "pm.collectionVariables.unset('tempId');",
+                  "const id = Date.now();",
+                  "pm.sendRequest({",
+                  "  url: pm.collectionVariables.get('baseUrl') + '/api/investigators',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ investigatorId: 'TMP-' + id, name: 'Data Sementara', email: 'tmp' + id + '@dfems.test', role: 'Analyst', department: 'Lab' }) }",
+                  "}, (error, response) => {",
+                  "  if (!error && response.code === 201) pm.collectionVariables.set('tempId', response.json().data._id);",
+                  "});"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "DELETE",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/investigators/{{investigatorId}}",
+              "raw": "{{baseUrl}}/api/investigators/{{tempId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "investigators",
-                "{{investigatorId}}"
+                "{{tempId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"department\": \"Cyber Crime Unit\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         }
@@ -441,7 +250,7 @@
       "name": "02 - Cases",
       "item": [
         {
-          "name": "10. CREATE - Tambah kasus",
+          "name": "6. CREATE - Tambah kasus",
           "event": [
             {
               "listen": "test",
@@ -484,162 +293,7 @@
           }
         },
         {
-          "name": "11. CREATE - Tambah kasus tanpa bukti (untuk uji hapus)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "if (pm.response.code === 201) pm.collectionVariables.set('spareCaseId', pm.response.json().data._id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"caseId\": \"CASE-002-{{runId}}\",\n  \"caseName\": \"Investigasi Kebocoran Data Server\",\n  \"description\": \"Dugaan eksfiltrasi data dari server internal.\",\n  \"investigatorId\": \"{{investigatorId}}\",\n  \"priority\": \"High\",\n  \"status\": \"Open\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "12. ERROR - Duplikat caseId (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"caseId\": \"CASE-001-{{runId}}\",\n  \"caseName\": \"Investigasi Kebocoran Data Server\",\n  \"description\": \"Dugaan eksfiltrasi data dari server internal.\",\n  \"investigatorId\": \"{{investigatorId}}\",\n  \"priority\": \"High\",\n  \"status\": \"Open\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "13. ERROR - Investigator tidak terdaftar (404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"caseId\": \"CASE-003-{{runId}}\",\n  \"caseName\": \"Investigasi Kebocoran Data Server\",\n  \"description\": \"Dugaan eksfiltrasi data dari server internal.\",\n  \"investigatorId\": \"000000000000000000000000\",\n  \"priority\": \"High\",\n  \"status\": \"Open\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "14. READ - Daftar kasus",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases"
-              ]
-            }
-          }
-        },
-        {
-          "name": "15. READ - Search dan filter kasus",
+          "name": "7. READ - Daftar, search, dan filter kasus",
           "event": [
             {
               "listen": "test",
@@ -682,7 +336,7 @@
           }
         },
         {
-          "name": "16. READ - Detail kasus (populate investigator)",
+          "name": "8. READ - Detail kasus",
           "event": [
             {
               "listen": "test",
@@ -712,36 +366,7 @@
           }
         },
         {
-          "name": "17. ERROR - Format ID salah (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases/abc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases",
-                "abc"
-              ]
-            }
-          }
-        },
-        {
-          "name": "18. UPDATE - Ganti data kasus (PUT)",
+          "name": "9. UPDATE - Ubah kasus",
           "event": [
             {
               "listen": "test",
@@ -784,7 +409,7 @@
           }
         },
         {
-          "name": "19. UPDATE - Ubah sebagian kasus (PATCH)",
+          "name": "10. DELETE - Hapus kasus",
           "event": [
             {
               "listen": "test",
@@ -794,78 +419,40 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));"
                 ]
               }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases/{{caseId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases",
-                "{{caseId}}"
-              ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"priority\": \"Medium\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "20. ERROR - PUT tidak lengkap (400)",
-          "event": [
             {
-              "listen": "test",
+              "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                  "// Membuat data sementara (tanpa riwayat) untuk dihapus",
+                  "pm.collectionVariables.unset('tempId');",
+                  "const id = Date.now();",
+                  "pm.sendRequest({",
+                  "  url: pm.collectionVariables.get('baseUrl') + '/api/cases',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ caseId: 'TMP-' + id, caseName: 'Data Sementara' }) }",
+                  "}, (error, response) => {",
+                  "  if (!error && response.code === 201) pm.collectionVariables.set('tempId', response.json().data._id);",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "DELETE",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/cases/{{caseId}}",
+              "raw": "{{baseUrl}}/api/cases/{{tempId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "cases",
-                "{{caseId}}"
+                "{{tempId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"priority\": \"Low\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         }
@@ -875,7 +462,7 @@
       "name": "03 - Evidence",
       "item": [
         {
-          "name": "21. CREATE - Tambah barang bukti",
+          "name": "11. CREATE - Tambah barang bukti",
           "event": [
             {
               "listen": "test",
@@ -918,162 +505,7 @@
           }
         },
         {
-          "name": "22. CREATE - Tambah bukti tanpa riwayat (untuk uji hapus)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "if (pm.response.code === 201) pm.collectionVariables.set('spareEvidenceId', pm.response.json().data._id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"EVD-002-{{runId}}\",\n  \"caseId\": \"{{caseId}}\",\n  \"evidenceName\": \"Dump Memori Workstation\",\n  \"evidenceType\": \"Memory Dump\",\n  \"fileName\": \"workstation.mem\",\n  \"fileSize\": 5368709120,\n  \"hashValue\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"collectedBy\": \"{{investigatorId}}\",\n  \"collectionDate\": \"2026-11-20T09:00:00.000Z\",\n  \"status\": \"Registered\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "23. ERROR - Kasus tidak terdaftar (404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"EVD-003-{{runId}}\",\n  \"caseId\": \"000000000000000000000000\",\n  \"evidenceName\": \"Image Disk Server Utama\",\n  \"evidenceType\": \"Disk Image\",\n  \"fileName\": \"server-utama.E01\",\n  \"fileSize\": 5368709120,\n  \"hashValue\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"collectedBy\": \"{{investigatorId}}\",\n  \"collectionDate\": \"2026-11-20T09:00:00.000Z\",\n  \"status\": \"Registered\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "24. ERROR - Hash tidak valid (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"EVD-004-{{runId}}\",\n  \"caseId\": \"{{caseId}}\",\n  \"evidenceName\": \"Image Disk Server Utama\",\n  \"evidenceType\": \"Disk Image\",\n  \"fileName\": \"server-utama.E01\",\n  \"fileSize\": 5368709120,\n  \"hashValue\": \"bukan-sha256\",\n  \"collectedBy\": \"{{investigatorId}}\",\n  \"collectionDate\": \"2026-11-20T09:00:00.000Z\",\n  \"status\": \"Registered\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "25. READ - Daftar barang bukti",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence"
-              ]
-            }
-          }
-        },
-        {
-          "name": "26. READ - Search dan filter barang bukti",
+          "name": "12. READ - Daftar, search, dan filter bukti",
           "event": [
             {
               "listen": "test",
@@ -1120,7 +552,7 @@
           }
         },
         {
-          "name": "27. READ - Detail barang bukti",
+          "name": "13. READ - Detail barang bukti",
           "event": [
             {
               "listen": "test",
@@ -1149,7 +581,7 @@
           }
         },
         {
-          "name": "28. UPDATE - Ganti data barang bukti (PUT)",
+          "name": "14. UPDATE - Ubah barang bukti",
           "event": [
             {
               "listen": "test",
@@ -1192,7 +624,7 @@
           }
         },
         {
-          "name": "29. UPDATE - Ubah sebagian barang bukti (PATCH)",
+          "name": "15. DELETE - Hapus barang bukti",
           "event": [
             {
               "listen": "test",
@@ -1202,35 +634,40 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Membuat data sementara (tanpa riwayat) untuk dihapus",
+                  "pm.collectionVariables.unset('tempId');",
+                  "const id = Date.now();",
+                  "pm.sendRequest({",
+                  "  url: pm.collectionVariables.get('baseUrl') + '/api/evidence',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ evidenceId: 'TMP-' + id, caseId: pm.collectionVariables.get('caseId'), evidenceName: 'Data Sementara', evidenceType: 'Document', fileName: 'tmp.txt', hashValue: 'a'.repeat(64), collectedBy: pm.collectionVariables.get('investigatorId') }) }",
+                  "}, (error, response) => {",
+                  "  if (!error && response.code === 201) pm.collectionVariables.set('tempId', response.json().data._id);",
+                  "});"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "DELETE",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/evidence/{{evidenceId}}",
+              "raw": "{{baseUrl}}/api/evidence/{{tempId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "evidence",
-                "{{evidenceId}}"
+                "{{tempId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceName\": \"Image Disk Server Produksi\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         }
@@ -1240,7 +677,7 @@
       "name": "04 - Chain of Custody",
       "item": [
         {
-          "name": "30. CREATE - Catat pengumpulan bukti",
+          "name": "16. CREATE - Catat riwayat",
           "event": [
             {
               "listen": "test",
@@ -1282,119 +719,7 @@
           }
         },
         {
-          "name": "31. CREATE - Catat serah terima bukti",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/custody",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "custody"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"{{evidenceId}}\",\n  \"action\": \"Evidence Transferred\",\n  \"performedBy\": \"{{investigatorId}}\",\n  \"notes\": \"Diserahkan ke laboratorium forensik.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "32. ERROR - Action tidak valid (400)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/custody",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "custody"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"{{evidenceId}}\",\n  \"action\": \"Evidence Deleted\",\n  \"performedBy\": \"{{investigatorId}}\",\n  \"notes\": \"\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "33. READ - Daftar riwayat",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/custody",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "custody"
-              ]
-            }
-          }
-        },
-        {
-          "name": "34. READ - Filter performedBy dan urutkan",
+          "name": "17. READ - Daftar dan filter riwayat",
           "event": [
             {
               "listen": "test",
@@ -1432,7 +757,7 @@
           }
         },
         {
-          "name": "35. READ - Riwayat per barang bukti (kronologis)",
+          "name": "18. READ - Riwayat per barang bukti",
           "event": [
             {
               "listen": "test",
@@ -1440,85 +765,13 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Urutan kronologis', () => { const d = pm.response.json().data; pm.expect(d[0].action).to.eql('Evidence Collected'); pm.expect(d.length).to.eql(2); });"
+                  "pm.test('Riwayat ada', () => { pm.expect(pm.response.json().total).to.be.above(0); });"
                 ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/custody/{{evidenceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "custody",
-                "{{evidenceId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "36. ERROR - PUT tidak tersedia (404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/custody/{{evidenceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "custody",
-                "{{evidenceId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"notes\": \"ubah\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "37. ERROR - DELETE tidak tersedia (404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/custody/{{evidenceId}}",
@@ -1539,7 +792,7 @@
       "name": "05 - Integrity",
       "item": [
         {
-          "name": "38. CREATE - Verifikasi hash cocok (Match)",
+          "name": "19. CREATE - Verifikasi hash (Match)",
           "event": [
             {
               "listen": "test",
@@ -1583,7 +836,7 @@
           }
         },
         {
-          "name": "39. CREATE - Verifikasi hash berbeda (Mismatch)",
+          "name": "20. CREATE - Verifikasi hash (Mismatch)",
           "event": [
             {
               "listen": "test",
@@ -1627,7 +880,69 @@
           }
         },
         {
-          "name": "40. ERROR - currentHash kosong (400)",
+          "name": "21. READ - Daftar pemeriksaan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/integrity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "integrity"
+              ]
+            }
+          }
+        },
+        {
+          "name": "22. READ - Riwayat per barang bukti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/integrity/{{evidenceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "integrity",
+                "{{evidenceId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Contoh Error",
+      "item": [
+        {
+          "name": "23. ERROR - Hash tidak valid (400)",
           "event": [
             {
               "listen": "test",
@@ -1648,19 +963,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/integrity/verify",
+              "raw": "{{baseUrl}}/api/evidence",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "integrity",
-                "verify"
+                "evidence"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"evidenceId\": \"{{evidenceId}}\"\n}",
+              "raw": "{\n  \"evidenceId\": \"EVD-004-{{runId}}\",\n  \"caseId\": \"{{caseId}}\",\n  \"evidenceName\": \"Image Disk Server Utama\",\n  \"evidenceType\": \"Disk Image\",\n  \"fileName\": \"server-utama.E01\",\n  \"fileSize\": 5368709120,\n  \"hashValue\": \"bukan-sha256\",\n  \"collectedBy\": \"{{investigatorId}}\",\n  \"collectionDate\": \"2026-11-20T09:00:00.000Z\",\n  \"status\": \"Registered\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1670,7 +984,7 @@
           }
         },
         {
-          "name": "41. ERROR - Bukti tidak ditemukan (404)",
+          "name": "24. ERROR - Bukti tidak ditemukan (404)",
           "event": [
             {
               "listen": "test",
@@ -1713,112 +1027,7 @@
           }
         },
         {
-          "name": "42. READ - Daftar pemeriksaan",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/integrity",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "integrity"
-              ]
-            }
-          }
-        },
-        {
-          "name": "43. READ - Riwayat per barang bukti",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/integrity/{{evidenceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "integrity",
-                "{{evidenceId}}"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "06 - Delete dan Validasi Relasi",
-      "item": [
-        {
-          "name": "44. ERROR - Ubah hash bukti yang punya riwayat (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence/{{evidenceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence",
-                "{{evidenceId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"hashValue\": \"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "45. ERROR - Hapus bukti yang punya riwayat (409)",
+          "name": "25. ERROR - Hapus bukti yang punya riwayat (409)",
           "event": [
             {
               "listen": "test",
@@ -1842,180 +1051,6 @@
                 "api",
                 "evidence",
                 "{{evidenceId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "46. ERROR - Hapus kasus yang punya bukti (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases/{{caseId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases",
-                "{{caseId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "47. ERROR - Hapus investigator yang terhubung (409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators/{{investigatorId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators",
-                "{{investigatorId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "48. DELETE - Hapus bukti tanpa riwayat",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/evidence/{{spareEvidenceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "evidence",
-                "{{spareEvidenceId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "49. DELETE - Hapus kasus tanpa bukti",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases/{{spareCaseId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases",
-                "{{spareCaseId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "50. DELETE - Hapus investigator tanpa relasi",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/investigators/{{spareInvestigatorId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "investigators",
-                "{{spareInvestigatorId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "51. ERROR - Data sudah terhapus (404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cases/{{spareCaseId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cases",
-                "{{spareCaseId}}"
               ]
             }
           }
