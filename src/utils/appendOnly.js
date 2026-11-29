@@ -11,10 +11,6 @@ const BLOCKED_QUERY_OPERATIONS = [
   'findOneAndDelete'
 ];
 
-/**
- * Plugin Mongoose: data hanya boleh ditambah, tidak boleh diubah atau dihapus lewat model.
- * Tidak melindungi dari akses langsung ke database di luar aplikasi.
- */
 export function appendOnly(schema, { name }) {
   const reject = () => {
     throw new AppError(`${name} bersifat append-only dan tidak boleh diubah atau dihapus.`, 409);
